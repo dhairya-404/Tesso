@@ -22,4 +22,6 @@ Short version of the rules:
 
 <!-- One line per lesson: - YYYY-MM-DD: <rule to follow>. Keep short, merge duplicates. -->
 
+- 2026-12-04: Project documentation for academic readers should explain the problem, objectives, architecture, stack, and current status as a readable narrative, not only as a technical file inventory.
+
 <!-- devflow:end -->

@@ -10,6 +10,7 @@ export function EngineSettingsScreen(): React.JSX.Element {
   const speedUnit = useAppStore((state) => state.speedUnit)
   const setSpeedUnit = useAppStore((state) => state.setSpeedUnit)
   const destinationDir = useAppStore((state) => state.destinationDir)
+  const downloadsDir = useAppStore((state) => state.downloadsDir)
   const setDestinationDir = useAppStore((state) => state.setDestinationDir)
   const themeSource = useAppStore((state) => state.themeSource)
   const setThemeSource = useAppStore((state) => state.setThemeSource)
@@ -125,7 +126,7 @@ export function EngineSettingsScreen(): React.JSX.Element {
             <input
               type="text"
               readOnly
-              value={destinationDir || 'C:\\Users\\Dhairya\\Downloads'}
+              value={destinationDir || downloadsDir || 'System Downloads Folder'}
               className="flex-1 px-3.5 py-2.5 rounded-xl bg-[var(--input-bg)] border border-[var(--border)] font-mono text-[12.5px] text-[var(--text)] outline-none"
             />
             <button
@@ -168,16 +169,16 @@ export function EngineSettingsScreen(): React.JSX.Element {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-[12px] font-mono">
             <div className="p-3.5 rounded-xl bg-[var(--bg-tertiary)] border border-[var(--border)] flex justify-between items-center">
               <span className="text-[var(--text-secondary)]">HTTP/HTTPS Proxy Port:</span>
-              <span className="text-cyan-400 font-semibold">{proxyStatus?.port || 9090}</span>
+              <span className="text-cyan-400 font-semibold">{proxyStatus?.port ?? '—'}</span>
             </div>
             <div className="p-3.5 rounded-xl bg-[var(--bg-tertiary)] border border-[var(--border)] flex justify-between items-center">
               <span className="text-[var(--text-secondary)]">PAC Script Port:</span>
-              <span className="text-cyan-400 font-semibold">{proxyStatus?.pacPort || 9091}</span>
+              <span className="text-cyan-400 font-semibold">{proxyStatus?.pacPort ?? '—'}</span>
             </div>
             <div className="p-3.5 rounded-xl bg-[var(--bg-tertiary)] border border-[var(--border)] flex justify-between items-center sm:col-span-2">
               <span className="text-[var(--text-secondary)]">PAC Auto-Config URL:</span>
               <span className="text-emerald-400 font-semibold">
-                {proxyStatus?.pacUrl || 'http://127.0.0.1:9091/proxy.pac'}
+                {proxyStatus?.pacUrl || 'Unavailable'}
               </span>
             </div>
           </div>

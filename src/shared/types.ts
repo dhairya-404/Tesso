@@ -28,6 +28,12 @@ export interface InterfaceProxyStats {
   activeConnections: number
   bytesReceived: number
   bytesSent: number
+  /** Smoothed TCP handshake round-trip time (ms) measured by EWMA. */
+  avgRttMs?: number
+  /** Consecutive connection/handshake failures since last success. */
+  failures?: number
+  /** False while the interface is in temporary circuit-breaker cooldown. */
+  healthy?: boolean
 }
 
 export interface ProxyStatus {
@@ -38,6 +44,22 @@ export interface ProxyStatus {
   activeConnections: number
   totalBytes: number
   interfaces: Record<string, InterfaceProxyStats>
+}
+
+export type PreflightSeverity = 'ok' | 'warn' | 'error'
+
+export interface PreflightCheck {
+  id: 'interfaces' | 'nativeBinding' | 'storage' | 'proxy' | 'bridge'
+  label: string
+  status: PreflightSeverity
+  detail: string
+}
+
+export interface PreflightReport {
+  ok: boolean
+  platform: string
+  checkedAt: number
+  checks: PreflightCheck[]
 }
 
 interface ProbeResultBase {

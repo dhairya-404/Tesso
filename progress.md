@@ -19,6 +19,26 @@
 
 ## Log
 
+### 2026-12-07: Portability, network discovery, proxy resilience, and pre-flight audit fixes
+
+- **Agent:** `main-agent` (Gemini 4 Hydrogen)
+- **Branch:** `main-agent/feat/tesso-platform`
+- **What:** Purged hardcoded `C:\Users\Dhairya` paths and fake `wifi0`/`usb0`/`eth0` adapter IDs; fixed CSP `connect-src` for `127.0.0.1`; added Windows virtual/VPN adapter filtering and resilient `powershell.exe` resolution; added fallback port probing in `MultiWanProxy`; added startup pre-flight diagnostic checks (`src/main/diagnostics/preflight.ts`) with UI alerts in `HardwareDeckScreen`; aligned titlebar height (`44px`); added `portable-setup.md`.
+- **Why:** Ensure Tesso runs cleanly on fresh Windows PCs without "works-on-my-machine" failures.
+- **Files:** `src/renderer/index.html`, `src/renderer/src/store/useAppStore.ts`, `src/renderer/src/components/NewDownloadModal.tsx`, `src/renderer/src/screens/EngineSettingsScreen.tsx`, `src/renderer/src/screens/BrowserFlowScreen.tsx`, `src/renderer/src/screens/HardwareDeckScreen.tsx`, `src/renderer/src/components/StatusBar.tsx`, `src/renderer/src/components/TessoTitleBar.tsx`, `src/renderer/src/browserShim.ts`, `src/main/network/interfaces.ts`, `src/main/proxy/multiWanProxy.ts`, `src/main/diagnostics/preflight.ts`, `src/main/browserBridge.ts`, `src/main/ipc/handlers.ts`, `src/main/index.ts`, `src/main/updater.ts`, `src/preload/index.ts`, `src/shared/types.ts`, `src/shared/ipc-channels.ts`, `src/shared/ipc-contract.ts`, `portable-setup.md`.
+- **Verified:** Pending full `typecheck`, `lint`, `format:check`, `build`, and `test:e2e:smoke`.
+- **Open / follow-ups:** None.
+
+### 2026-12-04: Rewrite project documentation for academic readers
+
+- **Agent:** JARVIS (Claude Sonnet 5.5)
+- **Branch:** main-agent/feat/tesso-platform
+- **What:** Rewrote the root `details.md` as a structured reading document for the Semester 6 project. It now explains the problem statement, objectives, current features, technology stack, architecture, data flow, project structure, setup, usage, testing, and current project status in plain language for professors and classmates.
+- **Why:** The documentation needed to help non-specialist readers understand the current project and its technology stack, rather than function only as a technical repository inventory.
+- **Files:** `details.md`, `progress.md`
+- **Verified:** Reviewed the repository configuration and source architecture; `README.md` was not modified. Formatted `details.md` and `CLAUDE.md`; `npm run format:check` passes with all files matching Prettier style.
+- **Open / follow-ups:** None for the documentation task.
+
 ### 2026-11-09: Official v1.1.0 Release Packaging & Distribution
 
 - **Agent:** main-agent (Gemini 3.8 Flash)

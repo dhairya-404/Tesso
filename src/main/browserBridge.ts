@@ -42,6 +42,10 @@ export function keepsRunningForBrowser(): boolean {
   return listeningOn !== null && extensionUsed
 }
 
+export function getBridgePort(): number | null {
+  return listeningOn
+}
+
 export async function startBridge(bridgeHost: BridgeHost): Promise<void> {
   host = bridgeHost
   extensionUsed = (await loadSettings()).browserExtensionUsed === true

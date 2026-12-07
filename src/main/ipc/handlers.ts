@@ -38,6 +38,7 @@ import { NetworkMonitor } from '../network/interfaces'
 import { loadSettings, saveSettings } from '../settings'
 import { showUpdateMenu, updateState } from '../updater'
 import { globalProxy } from '../proxy/multiWanProxy'
+import { runPreflightChecks } from '../diagnostics/preflight'
 
 async function openNetworkSettings(): Promise<void> {
   if (process.platform === 'win32') {
@@ -322,6 +323,7 @@ export function registerIpcHandlers(getWindow: () => BrowserWindow | null): Down
   })
 
   handle('getProxyStatus', () => globalProxy.getStatus())
+  handle('getPreflightReport', () => runPreflightChecks())
   handle('setProxyEnabled', async (_event, enabled) => {
     if (enabled) {
       return await globalProxy.start()

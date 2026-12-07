@@ -75,6 +75,7 @@ const plexoApi = {
 
   getProxyStatus: () => invoke('getProxyStatus'),
   setProxyEnabled: (enabled: boolean) => invoke('setProxyEnabled', enabled),
+  getPreflightReport: () => invoke('getPreflightReport'),
 
   telegramState: () => invoke('telegramState'),
   telegramStartLogin: (credentials: TelegramCredentials) =>

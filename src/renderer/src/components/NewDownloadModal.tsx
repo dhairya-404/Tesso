@@ -26,9 +26,21 @@ function NewDownloadModalContent(): React.JSX.Element {
   const [probing, setProbing] = useState(false)
   const [probeResult, setProbeResult] = useState<ProbeResult | null>(null)
   const [error, setError] = useState<string | null>(null)
-  const [selectedAdapters, setSelectedAdapters] = useState<string[]>(['wifi0', 'usb0', 'eth0'])
+  const [selectedAdapters, setSelectedAdapters] = useState<string[]>(() =>
+    interfaces.map((i) => i.id)
+  )
 
-  const api = typeof window !== 'undefined' ? window.bondforge || window.plexo : undefined
+  useEffect(() => {
+    if (interfaces.length === 0) return
+    setSelectedAdapters((prev) => {
+      const validIds = new Set(interfaces.map((i) => i.id))
+      const kept = prev.filter((id) => validIds.has(id))
+      return kept.length > 0 ? kept : interfaces.map((i) => i.id)
+    })
+  }, [interfaces])
+
+  const api =
+    typeof window !== 'undefined' ? window.tesso || window.bondforge || window.plexo : undefined
 
   const handleProbe = useCallback(
     async (link: string): Promise<void> => {
@@ -106,7 +118,7 @@ function NewDownloadModalContent(): React.JSX.Element {
       const req: StartHttpDownloadRequest = {
         kind: 'http',
         url: url.trim(),
-        destinationDir: destinationDir || 'C:\\Users\\Dhairya\\Downloads',
+        destinationDir: destinationDir || useAppStore.getState().downloadsDir || '',
         suggestedFileName: probeResult?.suggestedFileName || 'accelerated-download.iso',
         totalBytes: probeResult?.totalBytes || 1024 * 1024 * 1024 * 1.5,
         supportsRanges: probeResult?.supportsRanges ?? true,

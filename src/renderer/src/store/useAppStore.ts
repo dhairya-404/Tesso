@@ -107,14 +107,10 @@ interface AppStore {
 // Safe fallback state for initial render or browser previews
 const defaultFallbackState: InitialState = {
   downloadSchedule: undefined,
-  homeDir: 'C:\\Users\\Dhairya',
-  downloadsDir: 'C:\\Users\\Dhairya\\Downloads',
+  homeDir: '',
+  downloadsDir: '',
   themeSource: 'dark',
-  networkPreferences: {
-    wifi0: { customName: 'Home Wi-Fi (Primary)', colorId: 'blue' },
-    eth0: { customName: 'High-Speed Ethernet', colorId: 'green' },
-    usb0: { customName: '5G Mobile USB Tether', colorId: 'purple' }
-  },
+  networkPreferences: {},
   downloadsAtOnce: 3,
   speedLimit: undefined,
   slowMode: false,
@@ -124,7 +120,7 @@ const defaultFallbackState: InitialState = {
 }
 
 const getApi = (): typeof window.plexo | undefined =>
-  typeof window !== 'undefined' ? window.bondforge || window.plexo : undefined
+  typeof window !== 'undefined' ? window.tesso || window.bondforge || window.plexo : undefined
 const initial = getApi()?.initialState || defaultFallbackState
 
 /** Every setting changes optimistically: the store is updated first so the UI feels instant,

@@ -17,6 +17,7 @@ import { acceptedLink, bringForward, linkFromArgs, offerLink } from './openLinks
 import { loadSettings, loadThemeSource, migrateLegacyNetworkPreferences } from './settings'
 import { startUpdater } from './updater'
 import { testKnobs } from './testKnobs'
+import { runPreflightChecks } from './diagnostics/preflight'
 import type { DownloadManager } from './download/downloadManager'
 
 // Global process safeguards against uncaught exceptions and rejections
@@ -240,7 +241,22 @@ app.whenReady().then(async () => {
     offer: (link) => offerLink(link, ensureWindow())
   }).catch((error) => console.error('[Tesso] browser bridge failed to start', error))
   // A development build has no fixed path to register.
-  if (app.isPackaged) app.setAsDefaultProtocolClient('plexo')
+  if (app.isPackaged) {
+    app.setAsDefaultProtocolClient('tesso')
+    app.setAsDefaultProtocolClient('plexo')
+  }
+
+  void runPreflightChecks()
+    .then((report) => {
+      const issues = report.checks.filter((c) => c.status !== 'ok')
+      if (issues.length > 0) {
+        console.warn(
+          '[Tesso] Startup pre-flight warnings:',
+          issues.map((i) => `${i.label}: ${i.detail}`).join(' | ')
+        )
+      }
+    })
+    .catch(() => {})
 
   createWindow()
   if (testKnobs.hideWindow) app.dock?.hide()

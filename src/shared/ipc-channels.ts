@@ -51,5 +51,6 @@ export const IpcChannels = {
   testUsenetServer: 'usenet:test-server',
   getProxyStatus: 'proxy:get-status',
   setProxyEnabled: 'proxy:set-enabled',
-  proxyStatusChanged: 'proxy:status-changed'
+  proxyStatusChanged: 'proxy:status-changed',
+  getPreflightReport: 'diagnostics:preflight'
 } as const

@@ -13,14 +13,10 @@ import type {
 
 export const defaultInitialState: InitialState = {
   downloadSchedule: undefined,
-  homeDir: 'C:\\Users\\Dhairya',
-  downloadsDir: 'C:\\Users\\Dhairya\\Downloads',
+  homeDir: '',
+  downloadsDir: '',
   themeSource: 'dark',
-  networkPreferences: {
-    wifi0: { customName: 'Home Wi-Fi (Primary)', colorId: 'blue' },
-    eth0: { customName: 'High-Speed Ethernet', colorId: 'green' },
-    usb0: { customName: '5G Mobile USB Tether', colorId: 'purple' }
-  },
+  networkPreferences: {},
   downloadsAtOnce: 3,
   speedLimit: undefined,
   slowMode: false,
@@ -106,6 +102,12 @@ export function initBrowserShim(): void {
         }
       }),
       setProxyEnabled: async (): Promise<boolean> => true,
+      getPreflightReport: async () => ({
+        ok: true,
+        platform: 'win32',
+        checkedAt: Date.now(),
+        checks: []
+      }),
       onProxyStatusChanged: () => (): void => {},
       probeUrl: async (url: string): Promise<ProbeResult> => {
         const cleanName = url.split('/').pop()?.split('?')[0] || 'ubuntu-24.04-desktop-amd64.iso'
@@ -121,7 +123,7 @@ export function initBrowserShim(): void {
           lastModified: new Date().toUTCString()
         }
       },
-      chooseDestinationFolder: async (): Promise<string> => 'C:\\Users\\Dhairya\\Downloads',
+      chooseDestinationFolder: async (): Promise<string> => '',
       chooseDownloadFile: async (): Promise<null> => null,
       pathForFile: (): string => '',
       readClipboardText: async (): Promise<string> =>

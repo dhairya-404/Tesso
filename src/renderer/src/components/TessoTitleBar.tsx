@@ -26,7 +26,7 @@ export function TessoTitleBar(): React.JSX.Element {
   }
 
   return (
-    <header className="h-10 shrink-0 flex items-center justify-between px-3.5 border-b border-[var(--border)] bg-[var(--bg-secondary)] backdrop-blur-md [-webkit-app-region:drag] select-none text-[12px] z-50 transition-colors duration-150">
+    <header className="h-11 shrink-0 flex items-center justify-between px-3.5 border-b border-[var(--border)] bg-[var(--bg-secondary)] backdrop-blur-md [-webkit-app-region:drag] select-none text-[12px] z-50 transition-colors duration-150">
       {/* Left: Brand & Engine Monogram */}
       <div className="flex items-center gap-2.5 [-webkit-app-region:no-drag]">
         <TessoLogo size={22} />

@@ -1,5 +1,15 @@
-import React from 'react'
-import { Wifi, Smartphone, Cable, Network, CheckCircle2, RefreshCw } from 'lucide-react'
+import React, { useEffect, useState, useCallback } from 'react'
+import {
+  Wifi,
+  Smartphone,
+  Cable,
+  Network,
+  CheckCircle2,
+  RefreshCw,
+  AlertTriangle,
+  ShieldAlert
+} from 'lucide-react'
+import type { PreflightReport } from '@shared/types'
 import { useAppStore } from '../store/useAppStore'
 import { formatSpeed } from '../utils/format'
 
@@ -10,6 +20,37 @@ export function HardwareDeckScreen(): React.JSX.Element {
   const networkPreferences = useAppStore((state) => state.networkPreferences)
   const setNetworkPreference = useAppStore((state) => state.setNetworkPreference)
   const loadInterfaces = useAppStore((state) => state.loadInterfaces)
+  const interfacesError = useAppStore((state) => state.interfacesError)
+
+  const [preflight, setPreflight] = useState<PreflightReport | null>(null)
+
+  const runDiagnostics = useCallback(async (): Promise<void> => {
+    const api =
+      typeof window !== 'undefined' ? window.tesso || window.bondforge || window.plexo : undefined
+    if (!api?.getPreflightReport) return
+    try {
+      setPreflight(await api.getPreflightReport())
+    } catch {
+      // Ignore if unavailable in preview
+    }
+  }, [])
+
+  useEffect(() => {
+    let active = true
+    const api =
+      typeof window !== 'undefined' ? window.tesso || window.bondforge || window.plexo : undefined
+    if (api?.getPreflightReport) {
+      void api
+        .getPreflightReport()
+        .then((report) => {
+          if (active) setPreflight(report)
+        })
+        .catch(() => {})
+    }
+    return () => {
+      active = false
+    }
+  }, [])
 
   const activeDownloads = Object.values(downloads).filter((d) => d.status === 'downloading')
 
@@ -46,13 +87,51 @@ export function HardwareDeckScreen(): React.JSX.Element {
         </div>
 
         <button
-          onClick={() => void loadInterfaces()}
+          onClick={() => {
+            void loadInterfaces()
+            void runDiagnostics()
+          }}
           className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[var(--bg-secondary)] hover:bg-[var(--bg-tertiary)] border border-[var(--border)] text-[var(--text)] text-[12px] font-mono font-medium transition-colors cursor-pointer shrink-0"
         >
           <RefreshCw className="size-3.5 text-cyan-400" />
           <span>Rescan Adapters</span>
         </button>
       </div>
+
+      {interfacesError && (
+        <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-4 flex items-start gap-3 text-[12.5px] text-rose-300">
+          <ShieldAlert className="size-4.5 text-rose-400 shrink-0 mt-0.5" />
+          <div>
+            <div className="font-bold">Adapter Discovery Error</div>
+            <div className="text-rose-200/80">{interfacesError}</div>
+          </div>
+        </div>
+      )}
+
+      {preflight && preflight.checks.some((c) => c.status !== 'ok') && (
+        <div className="rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4 space-y-2">
+          <div className="flex items-center gap-2 text-[13px] font-bold text-amber-400">
+            <AlertTriangle className="size-4" />
+            <span>Environment Pre-Flight Warnings</span>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-[12px]">
+            {preflight.checks
+              .filter((c) => c.status !== 'ok')
+              .map((check) => (
+                <div
+                  key={check.id}
+                  className={`rounded-lg px-3 py-2 border ${
+                    check.status === 'error'
+                      ? 'border-rose-500/30 bg-rose-500/10 text-rose-300'
+                      : 'border-amber-500/30 bg-amber-500/5 text-amber-200'
+                  }`}
+                >
+                  <span className="font-mono font-bold">{check.label}:</span> {check.detail}
+                </div>
+              ))}
+          </div>
+        </div>
+      )}
 
       {rawList.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-[var(--border)] p-12 text-center bg-[var(--bg-secondary)] max-w-lg mx-auto">

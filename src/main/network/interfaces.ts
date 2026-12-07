@@ -2,12 +2,13 @@ import { execFile } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import { readdir, readlink } from 'node:fs/promises'
 import { networkInterfaces } from 'node:os'
+import { join } from 'node:path'
 import { promisify } from 'node:util'
 import type { NetworkAddress, NetworkInterfaceInfo, NetworkInterfaceKind } from '../../shared/types'
 import { testInterfaces } from '../testKnobs'
 
 const execFileAsync = promisify(execFile)
-const DISCOVERY_TIMEOUT_MS = 5000
+const DISCOVERY_TIMEOUT_MS = 8000
 
 interface WindowsAdapter {
   Name: string
@@ -72,14 +73,33 @@ function classifyInterface(hardwarePortName: string): NetworkInterfaceKind {
   return 'other'
 }
 
+const WINDOWS_VIRTUAL_ADAPTER_RE =
+  /vethernet|hyper-v|wsl|default switch|vmware|virtualbox|host-only|npcap|loopback|tap-windows|openvpn|wireguard|tailscale|zerotier|nordlynx|wintun|bluetooth|teredo|isatap|6to4|wan miniport|kernel debug|kdnic/i
+
+function isVirtualWindowsAdapter(device: string, description?: string): boolean {
+  return (
+    WINDOWS_VIRTUAL_ADAPTER_RE.test(device) ||
+    (description ? WINDOWS_VIRTUAL_ADAPTER_RE.test(description) : false)
+  )
+}
+
+function windowsPowershellPath(): string {
+  return process.env.SystemRoot
+    ? join(process.env.SystemRoot, 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe')
+    : 'powershell.exe'
+}
+
 /** Adapter aliases ("Wi-Fi", "Ethernet 2") match Node's interface names, and are what Windows shows
  * people; the description ("Intel(R) Wi-Fi 6 AX201 160MHz") and physical medium only tell what kind
  * of network a renamed or localized adapter is. */
-async function getWindowsAdapters(): Promise<Map<string, WindowsAdapter>> {
-  if (process.platform !== 'win32') return new Map()
+async function getWindowsAdapters(): Promise<{
+  adapters: Map<string, WindowsAdapter>
+  ok: boolean
+}> {
+  if (process.platform !== 'win32') return { adapters: new Map(), ok: true }
   try {
     const { stdout } = await execFileAsync(
-      'powershell.exe',
+      windowsPowershellPath(),
       [
         '-NoLogo',
         '-NoProfile',
@@ -91,14 +111,17 @@ async function getWindowsAdapters(): Promise<Map<string, WindowsAdapter>> {
     )
     const parsed = JSON.parse(stdout.trim().replace(/^\uFEFF/, ''))
     const adapters: WindowsAdapter[] = Array.isArray(parsed) ? parsed : parsed ? [parsed] : []
-    return new Map(
-      adapters
-        .filter((adapter) => typeof adapter.Name === 'string')
-        .map((adapter) => [adapter.Name, adapter])
-    )
+    return {
+      adapters: new Map(
+        adapters
+          .filter((adapter) => typeof adapter.Name === 'string')
+          .map((adapter) => [adapter.Name, adapter])
+      ),
+      ok: true
+    }
   } catch {
-    // Restricted PowerShell or unavailable metadata must not prevent downloads.
-    return new Map()
+    // Restricted PowerShell or cold-boot timeout must not prevent downloads.
+    return { adapters: new Map(), ok: false }
   }
 }
 
@@ -218,7 +241,14 @@ export function ipv4Subnet(address: string, netmask: string): string | null {
  * takes a child process, while the addresses themselves are one cheap system call. */
 let labels: {
   devices: string
-  lookup: Promise<[Map<string, string>, Map<string, WindowsAdapter>, Map<string, LinuxAdapter>]>
+  lookup: Promise<
+    [
+      Map<string, string>,
+      { adapters: Map<string, WindowsAdapter>; ok: boolean },
+      Map<string, LinuxAdapter>
+    ]
+  >
+  retryAfter?: number
 } | null = null
 
 /**
@@ -230,13 +260,22 @@ export async function listActiveInterfaces(): Promise<NetworkInterfaceInfo[]> {
 
   const all = networkInterfaces()
   const devices = Object.keys(all).sort().join('\n')
-  if (labels?.devices !== devices) {
+  const now = Date.now()
+  if (
+    labels?.devices !== devices ||
+    (labels.retryAfter !== undefined && now >= labels.retryAfter)
+  ) {
     labels = {
       devices,
       lookup: Promise.all([getMacHardwarePortNames(), getWindowsAdapters(), getLinuxAdapters()])
     }
   }
-  const [hardwarePorts, windowsAdapters, linuxAdapters] = await labels.lookup
+  const [hardwarePorts, windowsLookup, linuxAdapters] = await labels.lookup
+  if (!windowsLookup.ok && labels.retryAfter === undefined) {
+    // Retry failed Windows metadata lookup after 15s instead of caching failure forever.
+    labels.retryAfter = Date.now() + 15_000
+  }
+  const windowsAdapters = windowsLookup.adapters
   const result: NetworkInterfaceInfo[] = []
 
   for (const [device, addresses] of Object.entries(all)) {
@@ -268,6 +307,14 @@ export async function listActiveInterfaces(): Promise<NetworkInterfaceInfo[]> {
     const hardwareName = hardwarePorts.get(device)
     const adapter = windowsAdapters.get(device)
     const linuxAdapter = linuxAdapters.get(device)
+
+    // On Windows, skip hypervisor, WSL, VPN/tunnel, Bluetooth, and loopback virtual adapters
+    if (
+      process.platform === 'win32' &&
+      isVirtualWindowsAdapter(device, adapter?.InterfaceDescription)
+    ) {
+      continue
+    }
 
     let kind =
       linuxAdapter?.kind ??

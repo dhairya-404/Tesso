@@ -27,7 +27,10 @@ export function updateState(): UpdateState {
 function set(patch: Partial<UpdateState>): void {
   const before = state
   state = { ...state, ...patch }
-  getWindow()?.webContents.send(IpcChannels.updateStateChanged, state)
+  const win = getWindow()
+  if (win && !win.isDestroyed()) {
+    win.webContents.send(IpcChannels.updateStateChanged, state)
+  }
   // Progress alone changes no menu item.
   if (state.status !== before.status || state.autoUpdate !== before.autoUpdate) setAppMenu()
 }

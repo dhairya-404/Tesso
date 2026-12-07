@@ -8,3 +8,4 @@ test-results
 playwright-report
 *.tsbuildinfo
 dev-app-update.yml
+.claude/

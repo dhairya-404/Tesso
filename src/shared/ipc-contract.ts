@@ -14,7 +14,8 @@ import type {
   UpdateState,
   UsenetServer,
   UsenetServerInput,
-  ProxyStatus
+  ProxyStatus,
+  PreflightReport
 } from './types'
 
 /** The request/response half of the IPC surface (every IpcChannels entry except the
@@ -99,4 +100,5 @@ export interface IpcContract {
   testUsenetServer: { args: [server: UsenetServerInput]; result: void }
   getProxyStatus: { args: []; result: ProxyStatus }
   setProxyEnabled: { args: [enabled: boolean]; result: boolean }
+  getPreflightReport: { args: []; result: PreflightReport }
 }

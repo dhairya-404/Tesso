@@ -120,7 +120,9 @@ export function StatusBar(): React.JSX.Element {
           }`}
         >
           <Globe className="size-3" />
-          <span>PROXY: {isProxyActive ? '802.3ad PAC :9091' : 'OFFLINE'}</span>
+          <span>
+            PROXY: {isProxyActive ? `802.3ad PAC :${proxyStatus?.pacPort ?? 9091}` : 'OFFLINE'}
+          </span>
         </div>
 
         {message && (
