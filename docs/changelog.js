@@ -10,6 +10,31 @@
 
   root.TessoChangelog = root.PlexoChangelog = [
     {
+      version: 'v1.1.1',
+      items: [
+        {
+          kind: 'fixed',
+          title: 'Clean-PC Portability & Dynamic Path Resolution',
+          text: 'Removed hardcoded local user paths and fake adapter IDs so fresh Windows, macOS, and Linux installations resolve native Downloads directories and live hardware adapters automatically.'
+        },
+        {
+          kind: 'improved',
+          title: 'Windows Virtual Adapter Filtering & Resilient Discovery',
+          text: 'Automatically excludes WSL, Hyper-V, VMware, VirtualBox, VPN, and loopback virtual NICs on Windows and resolves PowerShell via SystemRoot with retryable cold-boot metadata lookup.'
+        },
+        {
+          kind: 'fixed',
+          title: 'CSP Loopback Fix & Multi-WAN Proxy Port Fallback',
+          text: 'Updated renderer CSP for 127.0.0.1 PAC health verification and added automatic fallback port probing (9090/9092/9094 and 9091/9093/9095) when default ports are occupied.'
+        },
+        {
+          kind: 'new',
+          title: 'Startup Pre-Flight Diagnostics & Portable Setup Guide',
+          text: 'Added non-destructive startup checks for adapters, native FFI bindings, storage writability, and local proxy/bridge ports with UI warnings and portable-setup.md documentation.'
+        }
+      ]
+    },
+    {
       version: 'v1.1.0',
       items: [
         {
