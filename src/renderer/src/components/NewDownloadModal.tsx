@@ -26,18 +26,10 @@ function NewDownloadModalContent(): React.JSX.Element {
   const [probing, setProbing] = useState(false)
   const [probeResult, setProbeResult] = useState<ProbeResult | null>(null)
   const [error, setError] = useState<string | null>(null)
-  const [selectedAdapters, setSelectedAdapters] = useState<string[]>(() =>
-    interfaces.map((i) => i.id)
-  )
-
-  useEffect(() => {
-    if (interfaces.length === 0) return
-    setSelectedAdapters((prev) => {
-      const validIds = new Set(interfaces.map((i) => i.id))
-      const kept = prev.filter((id) => validIds.has(id))
-      return kept.length > 0 ? kept : interfaces.map((i) => i.id)
-    })
-  }, [interfaces])
+  const [deselectedAdapters, setDeselectedAdapters] = useState<string[]>([])
+  const selectedAdapters = interfaces
+    .map((i) => i.id)
+    .filter((id) => !deselectedAdapters.includes(id))
 
   const api =
     typeof window !== 'undefined' ? window.tesso || window.bondforge || window.plexo : undefined
@@ -90,9 +82,11 @@ function NewDownloadModalContent(): React.JSX.Element {
   }, [handleProbe])
 
   const handleToggleAdapter = (id: string): void => {
-    setSelectedAdapters((prev) =>
-      prev.includes(id) ? (prev.length > 1 ? prev.filter((a) => a !== id) : prev) : [...prev, id]
-    )
+    setDeselectedAdapters((prev) => {
+      if (prev.includes(id)) return prev.filter((a) => a !== id)
+      if (selectedAdapters.length <= 1) return prev
+      return [...prev, id]
+    })
   }
 
   const handleBrowse = async (): Promise<void> => {
